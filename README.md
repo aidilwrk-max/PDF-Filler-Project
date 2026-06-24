@@ -43,7 +43,7 @@
 
             try {
                 // Fetch your blank PDF file uploaded in Step 1
-                const existingPdfBytes = await fetch('./template.pdf').then(res => res.arrayBuffer());
+                const existingPdfBytes = await fetch('./Direct Bank In (DBI) Forms').then(res => res.arrayBuffer());
 
                 // Load the PDF document into pdf-lib
                 const pdfDoc = await PDFLib.PDFDocument.load(existingPdfBytes);
@@ -78,7 +78,7 @@
 
             } catch (error) {
                 console.error(error);
-                alert('Error generating PDF. Make sure "template.pdf" is uploaded correctly.');
+                alert('Error generating PDF. Make sure "Direct Bank In (DBI) Forms" is uploaded correctly.');
             }
         }
     </script>
