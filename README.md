@@ -2,24 +2,26 @@
 <html>
 <head>
     <title>PDF Generator</title>
-    <!-- 1. Load the pdf-lib library from a free network CDN -->
+    <!-- Load the pdf-lib library -->
     <script src="https://unpkg.com"></script>
     <style>
-        body { font-family: Arial, sans-serif; margin: 30px; line-height: 1.6; }
+        body { font-family: Arial, sans-serif; margin: 30px; line-height: 1.6; background-color: #f4f4f4; }
+        .container { max-width: 500px; background: white; padding: 20px; border-radius: 8px; box-shadow: 0px 0px 10px rgba(0,0,0,0.1); }
         .input-group { margin-bottom: 15px; }
-        label { display: block; font-weight: bold; }
-        input { padding: 8px; width: 250px; }
-        button { padding: 10px 15px; background: #007bff; color: white; border: none; cursor: pointer; }
+        label { display: block; font-weight: bold; margin-bottom: 5px; }
+        input { padding: 8px; width: 95%; border: 1px solid #ccc; border-radius: 4px; }
+        button { padding: 10px 15px; background: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; width: 100%; font-size: 16px; }
+        button:hover { background: #0056b3; }
     </style>
 </head>
 <body>
 
+<div class="container">
     <h2>Fill Info to Generate PDF</h2>
     
-    <!-- 2. The Form for your data -->
     <div class="input-group">
         <label>Full Name:</label>
-        <input type="text" id="userName" placeholder="John Doe">
+        <input type="text" id="userName" placeholder="asd">
     </div>
     
     <div class="input-group">
@@ -28,11 +30,10 @@
     </div>
 
     <button onclick="generatePDF()">Generate & Download PDF</button>
+</div>
 
-    <!-- 3. The logic that edits the PDF -->
     <script>
         async function generatePDF() {
-            // Get the values typed into the boxes
             const nameValue = document.getElementById('userName').value;
             const dateValue = document.getElementById('currentDate').value;
 
@@ -42,43 +43,30 @@
             }
 
             try {
-                // Fetch your blank PDF file uploaded in Step 1
-                const existingPdfBytes = await fetch('./template.pdf.pdf').then(res => res.arrayBuffer());
+                // Changing this line to find your renamed 'template.pdf'
+                const existingPdfBytes = await fetch('./template.pdf').then(res => {
+                    if(!res.ok) throw new Error('PDF file not found');
+                    return res.arrayBuffer();
+                });
 
-                // Load the PDF document into pdf-lib
                 const pdfDoc = await PDFLib.PDFDocument.load(existingPdfBytes);
-                
-                // Get the very first page of the document (0 means 1st page)
                 const pages = pdfDoc.getPages();
                 const firstPage = pages[0];
 
-                // Draw the text onto the PDF page
-                // Note: X is from left to right, Y is from bottom to top
-                firstPage.drawText(nameValue, {
-                    x: 150, // Adjust this number to align horizontally with your template blank space
-                    y: 500, // Adjust this number to align vertically
-                    size: 14
-                });
+                // Write text onto your template
+                firstPage.drawText(nameValue, { x: 150, y: 500, size: 14 });
+                firstPage.drawText(dateValue, { x: 150, y: 450, size: 14 });
 
-                firstPage.drawText(dateValue, {
-                    x: 150,
-                    y: 450,
-                    size: 14
-                });
-
-                // Serialize the PDF document to bytes (a binary string)
                 const pdfBytes = await pdfDoc.save();
-
-                // Trigger a download automatically in the browser
                 const blob = new Blob([pdfBytes], { type: "application/pdf" });
                 const link = document.createElement('a');
                 link.href = window.URL.createObjectURL(blob);
-                link.download = "filled_document.pdf";
+                link.download = "Filled_Form.pdf";
                 link.click();
 
             } catch (error) {
                 console.error(error);
-                alert('Error generating PDF. Make sure "template.pdf.pdf" is uploaded correctly.');
+                alert('Error generating PDF. Make sure "template.pdf" is uploaded to your main repository folder.');
             }
         }
     </script>
